@@ -4,23 +4,47 @@ import { of } from 'rxjs';
 import { makeJob } from '../../../core/testing/job-fixtures';
 import { JobService } from '../../../core/services/job.service';
 import { JobForm } from './job-form';
+import { AuthService } from '../../../core/services/auth.service';
 
 describe('JobForm', () => {
   let fixture: ComponentFixture<JobForm>;
   let service: jasmine.SpyObj<JobService>;
   let router: Router;
+  let authService: jasmine.SpyObj<AuthService>;
 
+  
   beforeEach(async () => {
-    service = jasmine.createSpyObj<JobService>('JobService', ['get', 'create', 'update']);
+  // 1. Create JobService mock
+  service = jasmine.createSpyObj<JobService>(
+    'JobService',
+    ['get', 'create', 'update']
+  );
 
-    await TestBed.configureTestingModule({
-      imports: [JobForm],
-      providers: [provideRouter([]), { provide: JobService, useValue: service }],
-    }).compileComponents();
+  // 2. Create AuthService mock BEFORE configuring TestBed
+  authService = jasmine.createSpyObj<AuthService>(
+    'AuthService',
+    ['listTechnicians']
+  );
 
-    router = TestBed.inject(Router);
-    spyOn(router, 'navigate').and.resolveTo(true);
-    fixture = TestBed.createComponent(JobForm);
+  authService.listTechnicians.and.returnValue(
+    Promise.resolve([])
+  );
+
+  // 3. Configure providers after both mocks exist
+  await TestBed.configureTestingModule({
+    imports: [JobForm],
+    providers: [
+      provideRouter([]),
+      { provide: JobService, useValue: service },
+      { provide: AuthService, useValue: authService },
+    ],
+  }).compileComponents();
+
+  // 4. Create component
+  router = TestBed.inject(Router);
+  spyOn(router, 'navigate').and.resolveTo(true);
+
+  fixture = TestBed.createComponent(JobForm);
   });
 
   function fill(selector: string, value: string): void {

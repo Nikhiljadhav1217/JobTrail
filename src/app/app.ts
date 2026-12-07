@@ -8,8 +8,18 @@ import { JobService } from './core/services/job.service';
 import { Job } from './core/models/job.model';
 
 type Theme = 'light' | 'dark';
-type SearchResult = { id: string; title: string; subtitle: string; route?: string[] };
-type SearchGroup = { title: string; results: SearchResult[] };
+
+interface SearchResult {
+  id: string;
+  title: string;
+  subtitle: string;
+  route?: string[];
+}
+
+interface SearchGroup {
+  title: string;
+  results: SearchResult[];
+}
 
 @Component({
   selector: 'app-root',
