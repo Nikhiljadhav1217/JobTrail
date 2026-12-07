@@ -1,10 +1,10 @@
 
 import { TestBed } from '@angular/core/testing';
-import { of } from 'rxjs';
 import { JobDraft } from '../models/job.model';
 import { AuthService } from './auth.service';
-import * as firestoreApi from 'firebase/firestore';
+import { firestoreApi } from './firestore-api';
 import { JobService } from './job.service';
+import type { CollectionReference, DocumentData, QuerySnapshot, DocumentSnapshot, } from 'firebase/firestore';
 
 describe('JobService', () => {
   let service: JobService;
@@ -37,9 +37,11 @@ describe('JobService', () => {
       ],
     });
 
-    spyOn(firestoreApi, 'collection').and.returnValue({} as any);
+    spyOn(firestoreApi, 'collection').and.returnValue(
+      {} as CollectionReference<DocumentData>
+    );
     spyOn(firestoreApi, 'getDocs').and.returnValue(
-      Promise.resolve({ docs: [] }) as any
+      Promise.resolve({ docs: [] } as unknown as QuerySnapshot<DocumentData>)
     );
     spyOn(firestoreApi, 'getDoc').and.returnValue(
       Promise.resolve({
@@ -57,7 +59,7 @@ describe('JobService', () => {
           createdBy: 'manager-1',
           createdAt: '2026-10-29T00:00:00.000Z',
         }),
-      }) as any
+      } as unknown as DocumentSnapshot<DocumentData>)
     );
 
     service = TestBed.inject(JobService);

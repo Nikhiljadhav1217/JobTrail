@@ -1,17 +1,7 @@
 
 import { Injectable, inject } from '@angular/core';
-import {
-  addDoc,
-  collection,
-  deleteDoc,
-  doc,
-  getDoc,
-  getDocs,
-  query,
-  serverTimestamp,
-  updateDoc,
-  where,
-} from 'firebase/firestore';
+import type { DocumentData } from 'firebase/firestore';
+import { firestoreApi } from './firestore-api';
 import { from, map, Observable, switchMap, throwError } from 'rxjs';
 
 import { Job, JobDraft, JobStatus } from '../models/job.model';
@@ -21,11 +11,11 @@ import { firestore } from './firebase.config';
 @Injectable({ providedIn: 'root' })
 export class JobService {
   private readonly auth = inject(AuthService);
-  private readonly jobsCollection = collection(firestore, 'jobs');
+  private readonly jobsCollection = firestoreApi.collection(firestore, 'jobs');
 
   /** Manager: retrieve all jobs. */
   list(): Observable<Job[]> {
-    return from(getDocs(this.jobsCollection)).pipe(
+    return from(firestoreApi.getDocs(this.jobsCollection)).pipe(
       map(snapshot =>
         snapshot.docs.map(item => this.toJob(item.id, item.data()))
       )
@@ -34,12 +24,12 @@ export class JobService {
 
   /** Technician: retrieve only jobs assigned to that Firebase UID. */
   listAssignedTo(technicianId: string): Observable<Job[]> {
-    const assignedQuery = query(
+    const assignedQuery = firestoreApi.query(
       this.jobsCollection,
-      where('assignedTechnicianId', '==', technicianId)
+      firestoreApi.where('assignedTechnicianId', '==', technicianId)
     );
 
-    return from(getDocs(assignedQuery)).pipe(
+    return from(firestoreApi.getDocs(assignedQuery)).pipe(
       map(snapshot =>
         snapshot.docs.map(item => this.toJob(item.id, item.data()))
       )
@@ -47,7 +37,7 @@ export class JobService {
   }
 
   get(id: string): Observable<Job> {
-    return from(getDoc(doc(firestore, 'jobs', id))).pipe(
+    return from(firestoreApi.getDoc(firestoreApi.doc(firestore, 'jobs', id))).pipe(
       map(snapshot => {
         if (!snapshot.exists()) {
           throw new Error('Job not found.');
@@ -70,11 +60,11 @@ export class JobService {
     const data = {
       ...draft,
       createdBy: manager.uid,
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp(),
+      createdAt: firestoreApi.serverTimestamp(),
+      updatedAt: firestoreApi.serverTimestamp(),
     };
 
-    return from(addDoc(this.jobsCollection, data)).pipe(
+    return from(firestoreApi.addDoc(this.jobsCollection, data)).pipe(
       switchMap(reference => this.get(reference.id))
     );
   }
@@ -82,28 +72,28 @@ export class JobService {
   update(id: string, draft: JobDraft): Observable<Job> {
     const data = {
       ...draft,
-      updatedAt: serverTimestamp(),
+      updatedAt: firestoreApi.serverTimestamp(),
     };
 
-    return from(updateDoc(doc(firestore, 'jobs', id), data)).pipe(
+    return from(firestoreApi.updateDoc(firestoreApi.doc(firestore, 'jobs', id), data)).pipe(
       switchMap(() => this.get(id))
     );
   }
 
   updateStatus(id: string, status: JobStatus): Observable<Job> {
     return from(
-      updateDoc(doc(firestore, 'jobs', id), {
+      firestoreApi.updateDoc(firestoreApi.doc(firestore, 'jobs', id), {
         status,
-        updatedAt: serverTimestamp(),
+        updatedAt: firestoreApi.serverTimestamp(),
       })
     ).pipe(switchMap(() => this.get(id)));
   }
 
   remove(id: string): Observable<void> {
-    return from(deleteDoc(doc(firestore, 'jobs', id)));
+    return from(firestoreApi.deleteDoc(firestoreApi.doc(firestore, 'jobs', id)));
   }
 
-  private toJob(id: string, data: Record<string, any>): Job {
+  private toJob(id: string, data: DocumentData): Job {
     const createdAt = data['createdAt'];
 
     const createdAtIso =

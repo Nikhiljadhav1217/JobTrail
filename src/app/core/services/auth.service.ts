@@ -1,4 +1,4 @@
-import { Injectable, computed, signal } from '@angular/core';
+import { Injectable, InjectionToken, computed, inject, signal } from '@angular/core';
 import {
   createUserWithEmailAndPassword,
   onAuthStateChanged,
@@ -9,6 +9,13 @@ import {
 } from 'firebase/auth';
 import { collection, doc, getDoc, getDocs, query, where, setDoc, serverTimestamp, } from 'firebase/firestore';
 import { firebaseAuth, firestore } from './firebase.config';
+
+export const AUTH_STATE_CHANGED = new InjectionToken<
+  typeof onAuthStateChanged
+>('AUTH_STATE_CHANGED', {
+  providedIn: 'root',
+  factory: () => onAuthStateChanged,
+});
 
 export type UserRole = 'manager' | 'technician';
 
@@ -37,9 +44,10 @@ export class AuthService {
   readonly role = computed(() => this.currentUser()?.role ?? null);
   readonly isManager = computed(() => this.role() === 'manager');
   readonly isTechnician = computed(() => this.role() === 'technician');
+  private readonly authStateChanged = inject(AUTH_STATE_CHANGED);
 
   private readonly readyPromise = new Promise<void>((resolve) => {
-    onAuthStateChanged(
+    this.authStateChanged(
       firebaseAuth,
       async (firebaseUser) => {
         try {

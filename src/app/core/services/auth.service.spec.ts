@@ -1,20 +1,30 @@
-
 import { TestBed } from '@angular/core/testing';
-import { AuthService } from './auth.service';
-import { firebaseAuth } from './firebase.config';
-import * as firebaseAuthApi from 'firebase/auth';
+import type { onAuthStateChanged } from 'firebase/auth';
+import { AuthService, AUTH_STATE_CHANGED } from './auth.service';
 
 describe('AuthService', () => {
-  beforeEach(() => {
-    spyOn(firebaseAuthApi, 'onAuthStateChanged').and.callFake(
-      (_auth, callback: any) => {
-        callback(null);
-        return () => {};
-      }
-    );
+  const fakeAuthStateChanged: typeof onAuthStateChanged = (
+    _auth,
+    callback
+  ) => {
+    if (typeof callback === 'function') {
+      callback(null);
+    } else {
+      callback.next(null);
+    }
 
+    return () => undefined;
+  };
+
+  beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [AuthService],
+      providers: [
+        AuthService,
+        {
+          provide: AUTH_STATE_CHANGED,
+          useValue: fakeAuthStateChanged,
+        },
+      ],
     });
   });
 

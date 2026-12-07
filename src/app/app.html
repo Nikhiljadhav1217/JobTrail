@@ -49,7 +49,7 @@
           <kbd>⌘ K</kbd>
         </label>
         @if (searchOpen() && searchText().trim().length >= 2) {
-          <div class="search-dropdown" role="listbox" aria-label="Search results">
+          <div class="search-dropdown" aria-label="Search results">
             @if (searchLoading()) {
               <div class="search-state">Searching…</div>
             } @else if (searchError()) {
@@ -61,7 +61,7 @@
                 <section class="search-group">
                   <div class="search-group-title">{{ group.title }}</div>
                   @for (result of group.results; track result.id) {
-                    <button class="search-result" type="button" role="option"
+                    <button class="search-result" type="button"
                       (click)="openSearchResult(result)">
                       <span class="search-result-copy">
                         <strong>{{ result.title }}</strong>
