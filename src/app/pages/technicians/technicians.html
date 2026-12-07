@@ -1,0 +1,66 @@
+<section class="technicians-page">
+  <header class="page-heading">
+    <div>
+      <p class="eyebrow">WORKSPACE</p>
+      <h1>Technicians</h1>
+      <p class="page-description">Manage your field team, review assignments, and check availability.</p>
+    </div>
+  </header>
+
+  <div class="stats-grid" aria-label="Technician overview">
+    <article class="stat-card"><span class="stat-icon blue">♙</span><div><p>Total technicians</p><strong>{{ totalCount() }}</strong></div></article>
+    <article class="stat-card"><span class="stat-icon green">✓</span><div><p>Available</p><strong>{{ availableCount() }}</strong></div></article>
+    <article class="stat-card"><span class="stat-icon amber">◷</span><div><p>On a job</p><strong>{{ onJobCount() }}</strong></div></article>
+    <article class="stat-card"><span class="stat-icon purple">▤</span><div><p>Active assignments</p><strong>{{ activeJobCount() }}</strong></div></article>
+  </div>
+
+  @if (error()) {
+    <div class="state-card error-state" role="alert">{{ error() }}</div>
+  } @else if (loading()) {
+    <div class="state-card">Loading technician directory…</div>
+  } @else {
+    <div class="directory-layout">
+      <section class="directory-card" aria-label="Technician directory">
+        <div class="filters">
+          <label class="search-field"><span aria-hidden="true">⌕</span><input type="search" placeholder="Search name, email, or ID…" [value]="searchText()" (input)="updateSearch($event)" /></label>
+          <select aria-label="Filter by availability" [value]="statusFilter()" (change)="updateStatus($event)">
+            <option value="all">All statuses</option><option value="available">Available</option><option value="on-job">On job</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Technician</th><th>Contact</th><th>Assigned jobs</th><th>Status</th></tr></thead>
+            <tbody>
+              @for (tech of filteredTechnicians(); track tech.uid) {
+                <tr [class.selected-row]="selectedId() === tech.uid" (click)="selectTechnician(tech.uid)" tabindex="0" (keydown.enter)="selectTechnician(tech.uid)" (keydown.space)="selectTechnician(tech.uid); $event.preventDefault()">
+                  <td><div class="person-cell"><span class="avatar">{{ initials(tech.name) }}</span><span class="person-name">{{ tech.name }}<small>{{ tech.uid.slice(0, 8) }}</small></span></div></td>
+                  <td><a class="email-link" [href]="'mailto:' + tech.email" (click)="$event.stopPropagation()">{{ tech.email || '—' }}</a></td>
+                  <td><span class="job-count">{{ tech.jobs.length }}</span></td>
+                  <td><span class="status-pill" [class.on-job]="tech.status === 'on-job'"><span></span>{{ tech.status === 'on-job' ? 'On job' : 'Available' }}</span></td>
+                </tr>
+              } @empty {
+                <tr><td colspan="4" class="empty-cell">No technicians match your search.</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <p class="table-footnote">{{ filteredTechnicians().length }} of {{ totalCount() }} technicians</p>
+      </section>
+
+      @if (selectedTechnician(); as tech) {
+        <aside class="details-card" aria-label="Technician details">
+          <div class="details-heading"><h2>Technician details</h2><button type="button" class="close-details" aria-label="Close details" (click)="selectTechnician('')">×</button></div>
+          <div class="profile-row"><span class="avatar avatar-large">{{ initials(tech.name) }}</span><div class="profile-name"><h3>{{ tech.name }}</h3><p>Technician · {{ tech.uid.slice(0, 8) }}</p></div><span class="status-pill" [class.on-job]="tech.status === 'on-job'"><span></span>{{ tech.status === 'on-job' ? 'On job' : 'Available' }}</span></div>
+          <div class="contact-list"><p><span>✉</span><a [href]="'mailto:' + tech.email">{{ tech.email || 'No email available' }}</a></p></div>
+          <div class="detail-section"><div class="section-title"><h3>Assigned jobs</h3><span>{{ tech.jobs.length }}</span></div>
+            @for (job of tech.jobs; track job.id) {
+              <a class="assigned-job" [routerLink]="['/jobs', job.id]"><span class="job-status-icon" [class.completed]="job.status === 'completed'" [class.progress]="job.status === 'in-progress'">{{ job.status === 'completed' ? '✓' : job.status === 'in-progress' ? '◷' : '○' }}</span><span class="assigned-job-info"><strong>{{ job.title }}</strong><small>{{ job.customer }} · {{ statusLabels[job.status] }} · {{ job.scheduledDate | date:'MMM d, y' }}</small></span><span class="job-arrow">↗</span></a>
+            } @empty {
+              <p class="no-jobs">No jobs assigned to this technician.</p>
+            }
+          </div>
+        </aside>
+      }
+    </div>
+  }
+</section>

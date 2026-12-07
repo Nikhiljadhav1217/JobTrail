@@ -1,0 +1,120 @@
+/* Job List page styles. Shared controls and theme primitives remain global. */
+
+/* Jobs list */
+
+.toolbar {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+
+  &.active {
+    border-color: var(--primary);
+    background: color-mix(in srgb, var(--primary) 14%, transparent);
+    color: var(--primary);
+    font-weight: 600;
+  }
+
+  .count {
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.job {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border-left: 4px solid var(--border);
+
+  &[data-priority='high'] {
+    border-left-color: var(--danger);
+  }
+
+  &[data-priority='medium'] {
+    border-left-color: var(--warn);
+  }
+
+  &[data-priority='low'] {
+    border-left-color: var(--ok);
+  }
+
+  h2 {
+    margin: 4px 0 0;
+  }
+
+  .meta {
+    margin: 0;
+    color: var(--muted);
+  }
+
+  .btn {
+    align-self: flex-start;
+    margin-top: 8px;
+  }
+}
+
+.job-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.priority {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  background: color-mix(in srgb, var(--muted) 18%, transparent);
+  color: var(--muted);
+
+  &[data-status='in-progress'] {
+    background: color-mix(in srgb, var(--warn) 18%, transparent);
+    color: var(--warn);
+  }
+
+  &[data-status='completed'] {
+    background: color-mix(in srgb, var(--ok) 18%, transparent);
+    color: var(--ok);
+  }
+}
+
+.empty {
+  text-align: center;
+}

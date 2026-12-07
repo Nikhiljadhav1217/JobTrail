@@ -1,0 +1,70 @@
+.calendar-page { display: grid; gap: 18px; }
+.calendar-head { align-items: center; }
+.eyebrow { margin: 0 0 6px; color: var(--primary); font-size: .75rem; font-weight: 800; letter-spacing: .12em; }
+.subtitle { margin: 6px 0 0; color: var(--muted); }
+.calendar-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 18px; }
+.date-controls { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.date-controls h2 { margin: 0 0 0 10px; font-size: 1.15rem; white-space: nowrap; }
+.icon-btn { width: 36px; height: 36px; border: 1px solid var(--border); border-radius: 9px; background: var(--surface); color: var(--text); font-size: 1.5rem; line-height: 1; cursor: pointer; }
+.today-btn { min-height: 36px; }
+.view-switch { display: flex; padding: 3px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-soft); }
+.view-switch button { padding: 7px 13px; border: 0; border-radius: 7px; background: transparent; color: var(--muted); font: inherit; cursor: pointer; }
+.view-switch button.active { background: var(--surface); color: var(--primary); box-shadow: var(--shadow); font-weight: 650; }
+.calendar-grid { overflow: hidden; padding: 0; }
+.month-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.weekday { padding: 12px 10px; background: var(--table-head); color: var(--muted); font-size: .75rem; font-weight: 750; text-align: center; text-transform: uppercase; letter-spacing: .04em; }
+.day-cell { min-height: 124px; padding: 8px; border-top: 1px solid var(--border); border-right: 1px solid var(--border); background: var(--surface); }
+.day-cell:nth-child(7n) { border-right: 0; }
+.day-cell.outside { background: var(--surface-soft); }
+.day-cell.outside .day-number { color: var(--muted); opacity: .55; }
+.day-cell.selected { box-shadow: inset 0 0 0 2px var(--primary); }
+.day-number { display: grid; place-items: center; width: 28px; height: 28px; margin-bottom: 5px; border: 0; border-radius: 50%; background: transparent; color: var(--text); font: inherit; font-size: .85rem; cursor: pointer; }
+.day-cell.selected .day-number { background: var(--primary); color: var(--primary-contrast); font-weight: 750; }
+.event { display: flex; flex-direction: column; gap: 1px; margin: 4px 0; padding: 5px 7px; border-left: 3px solid var(--primary); border-radius: 5px; background: var(--primary-soft); color: var(--text); text-decoration: none; font-size: .75rem; line-height: 1.3; min-width: 0; }
+.event[data-status='assigned'] { border-left-color: var(--primary); background: var(--blue-soft); }
+.event[data-status='in-progress'] { border-left-color: var(--warn); background: var(--amber-soft); }
+.event[data-status='completed'] { border-left-color: var(--ok); background: var(--green-soft); }
+.event-title, .event-customer { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.event-title { font-weight: 700; }
+.event-customer { color: var(--muted); }
+.more-events { border: 0; background: transparent; color: var(--primary); font-size: .75rem; cursor: pointer; }
+.week-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.week-day { min-height: 300px; padding: 12px 8px; border-right: 1px solid var(--border); }
+.week-day:last-child { border-right: 0; }
+.week-date { display: flex; align-items: center; gap: 7px; margin: 0 auto 12px; border: 0; background: transparent; color: var(--muted); font: inherit; cursor: pointer; }
+.week-date strong { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; color: var(--text); }
+.week-day.today .week-date strong { background: var(--primary); color: var(--primary-contrast); }
+.no-events { color: var(--muted); font-size: .8rem; text-align: center; }
+.day-view { padding: 20px; }
+.day-view-date { display: flex; align-items: baseline; gap: 10px; padding-bottom: 18px; border-bottom: 1px solid var(--border); color: var(--muted); }
+.day-view-date strong { color: var(--text); font-size: 2rem; }
+.day-job-list { display: grid; }
+.day-job { display: grid; grid-template-columns: 70px minmax(0, 1fr) auto; align-items: center; gap: 16px; padding: 16px 4px; border-bottom: 1px solid var(--border); color: var(--text); text-decoration: none; }
+.job-time { color: var(--muted); font-size: .85rem; }
+.day-job-main { display: grid; gap: 3px; }
+.day-job-main span { color: var(--muted); font-size: .9rem; }
+.status-pill { padding: 4px 9px; border-radius: 999px; background: var(--blue-soft); color: var(--primary); font-size: .75rem; font-weight: 700; }
+.status-pill[data-status='in-progress'] { background: var(--amber-soft); color: var(--warn); }
+.status-pill[data-status='completed'] { background: var(--green-soft); color: var(--ok); }
+.calendar-empty { padding: 32px; color: var(--muted); text-align: center; }
+.calendar-legend { display: flex; flex-wrap: wrap; gap: 18px; color: var(--muted); font-size: .8rem; }
+.calendar-legend span { display: inline-flex; align-items: center; gap: 7px; }
+.calendar-legend i { width: 9px; height: 9px; border-radius: 3px; background: var(--primary); }
+.calendar-legend i.progress { background: var(--warn); }
+.calendar-legend i.completed { background: var(--ok); }
+@media (max-width: 900px) { .day-cell { min-height: 95px; padding: 5px; } .event { padding: 4px; font-size: .68rem; } .week-day { padding: 8px 4px; } }
+@media (max-width: 640px) {
+  .calendar-toolbar { align-items: stretch; flex-direction: column; }
+  .date-controls { flex-wrap: wrap; }
+  .date-controls h2 { flex: 1 1 100%; margin: 4px 0 0; }
+  .view-switch button { flex: 1; }
+  .month-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .weekday { padding: 8px 0; font-size: .65rem; }
+  .day-cell { min-height: 76px; padding: 3px; }
+  .day-number { width: 24px; height: 24px; font-size: .75rem; }
+  .event { margin: 2px 0; border-left-width: 2px; }
+  .event-customer { display: none; }
+  .week-grid { overflow-x: auto; grid-template-columns: repeat(7, minmax(115px, 1fr)); }
+  .day-job { grid-template-columns: 1fr; gap: 6px; }
+  .status-pill { justify-self: start; }
+}

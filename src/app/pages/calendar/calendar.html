@@ -1,0 +1,67 @@
+<section class="page calendar-page" aria-labelledby="calendar-title">
+  <div class="page-head calendar-head">
+    <div><p class="eyebrow">SCHEDULING</p><h1 id="calendar-title">Calendar</h1><p class="subtitle">Plan and track your scheduled field work.</p></div>
+    <a class="btn btn-primary" routerLink="/jobs/new">＋ Create job</a>
+  </div>
+
+  <div class="calendar-toolbar card">
+    <div class="date-controls">
+      <button class="icon-btn" type="button" aria-label="Previous period" (click)="move(-1)">‹</button>
+      <button class="btn btn-secondary today-btn" type="button" (click)="goToday()">Today</button>
+      <button class="icon-btn" type="button" aria-label="Next period" (click)="move(1)">›</button>
+      <h2>{{ view() === 'day' ? (selectedDate() | date:'EEEE, d MMMM y') : view() === 'week' ? ('Week of ' + (weekCells()[0].date | date:'d MMM')) : monthTitle() }}</h2>
+    </div>
+    <div class="view-switch" role="group" aria-label="Calendar view">
+      <button type="button" [class.active]="view() === 'month'" [attr.aria-pressed]="view() === 'month'" (click)="setView('month')">Month</button>
+      <button type="button" [class.active]="view() === 'week'" [attr.aria-pressed]="view() === 'week'" (click)="setView('week')">Week</button>
+      <button type="button" [class.active]="view() === 'day'" [attr.aria-pressed]="view() === 'day'" (click)="setView('day')">Day</button>
+    </div>
+  </div>
+
+  @if (error(); as message) { <p class="alert" role="alert">{{ message }}</p> }
+  @if (loading()) { <div class="card calendar-empty" role="status">Loading calendar…</div> }
+  @else {
+    @if (view() === 'month') {
+      <div class="calendar-grid card month-grid">
+        @for (day of weekdays; track day) { <div class="weekday">{{ day }}</div> }
+        @for (cell of cells(); track cell.iso) {
+          <div class="day-cell" [class.outside]="!cell.inMonth" [class.selected]="cell.iso === (selectedDate() | date:'yyyy-MM-dd')">
+            <button class="day-number" type="button" [attr.aria-label]="cell.date | date:'EEEE, d MMMM y'" (click)="selectDate(cell.date)">{{ cell.date.getDate() }}</button>
+            @for (job of cell.jobs.slice(0, 3); track job.id) {
+              <a class="event" [attr.data-status]="job.status" [routerLink]="['/jobs', job.id]" [title]="job.title + ' · ' + job.customer">
+                <span class="event-title">{{ job.title }}</span><span class="event-customer">{{ job.customer }}</span>
+              </a>
+            }
+            @if (cell.jobs.length > 3) { <button class="more-events" type="button" (click)="selectDate(cell.date)">+{{ cell.jobs.length - 3 }} more</button> }
+          </div>
+        }
+      </div>
+    } @else if (view() === 'week') {
+      <div class="calendar-grid card week-grid">
+        @for (cell of weekCells(); track cell.iso) {
+          <div class="week-day" [class.today]="cell.iso === (selectedDate() | date:'yyyy-MM-dd')">
+            <button class="week-date" type="button" (click)="selectDate(cell.date)"><span>{{ cell.date | date:'EEE' }}</span><strong>{{ cell.date.getDate() }}</strong></button>
+            @for (job of cell.jobs; track job.id) {
+              <a class="event" [attr.data-status]="job.status" [routerLink]="['/jobs', job.id]"><span class="event-title">{{ job.title }}</span><span class="event-customer">{{ job.customer }}</span></a>
+            }
+            @if (!cell.jobs.length) { <p class="no-events">No jobs</p> }
+          </div>
+        }
+      </div>
+    } @else {
+      <div class="day-view card">
+        <div class="day-view-date"><span>{{ selectedDate() | date:'EEEE' }}</span><strong>{{ selectedDate() | date:'d' }}</strong><span>{{ selectedDate() | date:'MMMM y' }}</span></div>
+        @if (selectedJobs().length) {
+          <div class="day-job-list">
+            @for (job of selectedJobs(); track job.id) {
+              <a class="day-job" [attr.data-status]="job.status" [routerLink]="['/jobs', job.id]">
+                <span class="job-time">All day</span><span class="day-job-main"><strong>{{ job.title }}</strong><span>{{ job.customer }} · {{ job.address }}</span></span><span class="status-pill" [attr.data-status]="job.status">{{ statusLabels[job.status] }}</span>
+              </a>
+            }
+          </div>
+        } @else { <div class="calendar-empty">No jobs scheduled for this day.</div> }
+      </div>
+    }
+  }
+  <div class="calendar-legend"><span><i class="assigned"></i> Assigned</span><span><i class="progress"></i> In progress</span><span><i class="completed"></i> Completed</span></div>
+</section>

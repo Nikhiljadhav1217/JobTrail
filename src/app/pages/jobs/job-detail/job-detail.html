@@ -1,0 +1,58 @@
+<section class="page" aria-labelledby="detail-title">
+  <a class="back" routerLink="/jobs">← Back to jobs</a>
+
+  @if (error(); as message) {
+    <p class="alert" role="alert">{{ message }}</p>
+  }
+
+  @if (loading()) {
+    <p role="status">Loading job…</p>
+  } @else if (job(); as current) {
+    <article class="card">
+      <header class="detail-head">
+        <h1 id="detail-title">{{ current.title }}</h1>
+        <span class="badge" [attr.data-status]="current.status">{{ statusLabels[current.status] }}</span>
+      </header>
+
+      <dl class="details">
+        <div>
+          <dt>Customer</dt>
+          <dd>{{ current.customer }}</dd>
+        </div>
+        <div>
+          <dt>Address</dt>
+          <dd>{{ current.address }}</dd>
+        </div>
+        <div>
+          <dt>Scheduled</dt>
+          <dd>
+            <time [attr.datetime]="current.scheduledDate">{{ current.scheduledDate | date: 'fullDate' }}</time>
+          </dd>
+        </div>
+        <div>
+          <dt>Priority</dt>
+          <dd>{{ priorityLabels[current.priority] }}</dd>
+        </div>
+        <div>
+          <dt>Notes</dt>
+          <dd>{{ current.notes || 'No notes' }}</dd>
+        </div>
+      </dl>
+
+      <div class="actions">
+        @if (nextActions[current.status]; as action) {
+          <button type="button" class="btn btn-primary" (click)="advance(current)">{{ action }}</button>
+        }
+        <a class="btn btn-secondary" [routerLink]="['/jobs', current.id, 'edit']">Edit</a>
+
+        @if (confirmingDelete()) {
+          <span role="alert">Delete this job?</span>
+          <button type="button" class="btn btn-danger" (click)="remove(current)">Yes, delete</button>
+          <button type="button" class="btn btn-ghost" (click)="confirmingDelete.set(false)">Cancel</button>
+        } @else {
+          <button type="button" class="btn btn-ghost" (click)="confirmingDelete.set(true)">Delete</button>
+        }
+      </div>
+    </article>
+  }
+</section>

@@ -1,0 +1,69 @@
+<section class="page" aria-labelledby="jobs-title">
+  <div class="page-head">
+    <h1 id="jobs-title">My jobs</h1>
+    <a class="btn btn-primary" routerLink="/jobs/new">New job</a>
+  </div>
+
+  <div class="toolbar">
+    <label class="visually-hidden" for="search">Search jobs</label>
+    <input
+      id="search"
+      type="search"
+      placeholder="Search by title, customer or address"
+      [value]="query()"
+      (input)="onQuery($event)"
+    />
+
+    <div class="chips" role="group" aria-label="Filter by status">
+      @for (filter of filters; track filter.value) {
+        <button
+          type="button"
+          class="chip"
+          [class.active]="statusFilter() === filter.value"
+          [attr.aria-pressed]="statusFilter() === filter.value"
+          (click)="statusFilter.set(filter.value)"
+        >
+          {{ filter.label }}
+          <span class="count">{{ counts()[filter.value] }}</span>
+        </button>
+      }
+    </div>
+  </div>
+
+  @if (error(); as message) {
+    <p class="alert" role="alert">{{ message }}</p>
+  }
+
+  @if (loading()) {
+    <p role="status">Loading jobs…</p>
+  } @else if (visibleJobs().length === 0) {
+    <div class="card empty">
+      <p>No jobs match your filters.</p>
+      <a routerLink="/jobs/new">Create a job</a>
+    </div>
+  } @else {
+    <ul class="grid" role="list">
+      @for (job of visibleJobs(); track job.id) {
+        <li class="card job" [attr.data-priority]="job.priority">
+          <div class="job-top">
+            <span class="badge" [attr.data-status]="job.status">{{ statusLabels[job.status] }}</span>
+            <span class="priority">{{ priorityLabels[job.priority] }} priority</span>
+          </div>
+
+          <h2>
+            <a [routerLink]="['/jobs', job.id]">{{ job.title }}</a>
+          </h2>
+          <p class="meta">{{ job.customer }}</p>
+          <p class="meta">{{ job.address }}</p>
+          <p class="meta">
+            <time [attr.datetime]="job.scheduledDate">{{ job.scheduledDate | date: 'EEE, d MMM y' }}</time>
+          </p>
+
+          @if (nextActions[job.status]; as action) {
+            <button type="button" class="btn btn-secondary" (click)="advance(job)">{{ action }}</button>
+          }
+        </li>
+      }
+    </ul>
+  }
+</section>

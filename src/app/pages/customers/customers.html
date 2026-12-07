@@ -1,0 +1,56 @@
+<section class="customers-page">
+  <header class="page-heading customer-heading">
+    <div><p class="eyebrow">WORKSPACE</p><h1>Customers</h1><p class="page-description">Review customer records, contact locations, and job history.</p></div>
+    <a class="primary-button" routerLink="/jobs/new">＋ New job</a>
+  </header>
+
+  <div class="stats-grid" aria-label="Customer overview">
+    <article class="stat-card"><span class="stat-icon blue">♧</span><div><p>Total customers</p><strong>{{ totalCount() }}</strong></div></article>
+    <article class="stat-card"><span class="stat-icon green">▣</span><div><p>Customers with jobs</p><strong>{{ customersWithJobs() }}</strong></div></article>
+    <article class="stat-card"><span class="stat-icon purple">▤</span><div><p>Total jobs</p><strong>{{ totalJobs() }}</strong></div></article>
+    <article class="stat-card"><span class="stat-icon green">✓</span><div><p>Completed jobs</p><strong>{{ completedJobsCount() }}</strong></div></article>
+  </div>
+
+  @if (error()) { <div class="state-card error-state" role="alert">{{ error() }}</div> }
+  @else if (loading()) { <div class="state-card">Loading customer directory…</div> }
+  @else {
+    <div class="customer-layout">
+      <section class="directory-card" aria-label="Customer directory">
+        <div class="filters">
+          <label class="search-field"><span aria-hidden="true">⌕</span><input type="search" placeholder="Search customers or locations…" [value]="searchText()" (input)="updateSearch($event)" /></label>
+          <select aria-label="Filter customers" [value]="statusFilter()" (change)="updateStatus($event)">
+            <option value="all">All customers</option><option value="active">Active</option><option value="scheduled">Scheduled</option><option value="completed">Completed</option>
+          </select>
+        </div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Customer</th><th>Location</th><th>Total jobs</th><th>Completed</th><th>Status</th></tr></thead>
+          <tbody>
+            @for (customer of filteredCustomers(); track customer.name) {
+              <tr [class.selected-row]="selectedName() === customer.name" (click)="selectCustomer(customer.name)" tabindex="0" (keydown.enter)="selectCustomer(customer.name)" (keydown.space)="selectCustomer(customer.name); $event.preventDefault()">
+                <td><div class="person-cell"><span class="avatar">{{ initials(customer.name) }}</span><span class="person-name">{{ customer.name }}<small>{{ customer.jobs.length }} {{ customer.jobs.length === 1 ? 'job' : 'jobs' }}</small></span></div></td>
+                <td class="location-cell">{{ customer.addresses[0] || '—' }} @if (customer.addresses.length > 1) { <small>+{{ customer.addresses.length - 1 }} more</small> }</td>
+                <td><span class="job-count">{{ customer.jobs.length }}</span></td><td><span class="job-count completed-count">{{ customer.completedJobs.length }}</span></td>
+                <td><span class="status-pill" [class.on-job]="customer.status === 'active'" [class.scheduled]="customer.status === 'scheduled'"><span></span>{{ statusLabel(customer.status) }}</span></td>
+              </tr>
+            } @empty { <tr><td colspan="5" class="empty-cell">No customers match your search.</td></tr> }
+          </tbody>
+        </table></div>
+        <p class="table-footnote">{{ filteredCustomers().length }} of {{ totalCount() }} customers</p>
+      </section>
+
+      @if (selectedCustomer(); as customer) {
+        <aside class="details-card" aria-label="Customer details">
+          <div class="details-heading"><h2>Customer details</h2><button type="button" class="close-details" aria-label="Close details" (click)="selectCustomer('')">×</button></div>
+          <div class="profile-row"><span class="avatar avatar-large">{{ initials(customer.name) }}</span><div class="profile-name"><h3>{{ customer.name }}</h3><p>Customer · {{ customer.jobs.length }} {{ customer.jobs.length === 1 ? 'job' : 'jobs' }}</p></div><span class="status-pill" [class.on-job]="customer.status === 'active'" [class.scheduled]="customer.status === 'scheduled'"><span></span>{{ statusLabel(customer.status) }}</span></div>
+          <div class="contact-list"><p><span>⌖</span>{{ customer.addresses[0] || 'No address recorded' }}</p>@if (customer.addresses.length > 1) { <p><span>⌖</span>{{ customer.addresses.length }} recorded locations</p> }</div>
+          <div class="customer-metrics"><div><small>Total jobs</small><strong>{{ customer.jobs.length }}</strong></div><div><small>Completed</small><strong>{{ customer.completedJobs.length }}</strong></div><div><small>In progress</small><strong>{{ customer.inProgressJobs.length }}</strong></div><div><small>Assigned</small><strong>{{ customer.assignedJobs.length }}</strong></div></div>
+          <div class="detail-section"><div class="section-title"><h3>Job history</h3><span>{{ customer.jobs.length }}</span></div>
+            @for (job of customer.jobs; track job.id) {
+              <a class="assigned-job" [routerLink]="['/jobs', job.id]"><span class="job-status-icon" [class.completed]="job.status === 'completed'" [class.progress]="job.status === 'in-progress'">{{ job.status === 'completed' ? '✓' : job.status === 'in-progress' ? '◷' : '○' }}</span><span class="assigned-job-info"><strong>{{ job.title }}</strong><small>{{ statusLabels[job.status] }} · {{ job.scheduledDate | date:'MMM d, y' }}</small></span><span class="job-arrow">↗</span></a>
+            } @empty { <p class="no-jobs">No jobs recorded for this customer.</p> }
+          </div>
+        </aside>
+      }
+    </div>
+  }
+</section>

@@ -1,0 +1,126 @@
+@if (auth.isLoggedIn()) {
+<div class="app-shell" [class.menu-open]="mobileMenuOpen()">
+  <button class="mobile-scrim" type="button"
+    aria-label="Close navigation" (click)="closeMobileMenu()">
+  </button>
+  <aside class="sidebar" aria-label="Main navigation">
+    <a class="brand" routerLink="/dashboard"
+      (click)="closeMobileMenu()">
+      <span class="brand-mark"><span></span></span>
+      <span>JobTrail</span>
+    </a>
+    <div class="nav-caption">WORKSPACE</div>
+    <nav class="nav-list">
+      @if (auth.isManager()) {
+        <a routerLink="/dashboard" routerLinkActive="active" (click)="closeMobileMenu()"><span class="nav-icon">▦</span>Dashboard</a>
+        <a routerLink="/jobs" routerLinkActive="active" [routerLinkActiveOptions]="{exact:true}" (click)="closeMobileMenu()"><span class="nav-icon">▤</span>All Jobs</a>
+        <a routerLink="/calendar" routerLinkActive="active" (click)="closeMobileMenu()"><span class="nav-icon">▦</span>Calendar</a>
+        <a routerLink="/technicians" routerLinkActive="active" (click)="closeMobileMenu()"><span class="nav-icon">♙</span>Technicians</a>
+        <a routerLink="/customers" routerLinkActive="active" (click)="closeMobileMenu()"><span class="nav-icon">♧</span>Customers</a>
+        <a routerLink="/reports" routerLinkActive="active" (click)="closeMobileMenu()"><span class="nav-icon">▥</span>Reports</a>
+      } @else {
+        <a routerLink="/my-work" routerLinkActive="active" (click)="closeMobileMenu()"><span class="nav-icon">▤</span>My work</a>
+      }
+    </nav>
+    <div class="sidebar-bottom">
+      <a class="utility-link" routerLink="/jobs">
+        <span class="nav-icon">⚙</span>Settings
+      </a>
+      <div class="profile-block">
+        <span class="avatar">{{ (auth.user()?.name || 'J').slice(0,1).toUpperCase()}}</span>
+        <span class="profile-copy">
+          <strong>{{ auth.user()?.name || 'JobTrail User' }}</strong>
+          <small>{{ auth.role() === 'manager' ? 'Manager workspace' : 'Technician workspace' }}</small>
+        </span>
+      </div>
+    </div>
+  </aside>
+  <div class="main-column">
+    <header class="topbar">
+      <button class="icon-button mobile-menu-button" type="button" aria-label="Open navigation"
+        (click)="toggleMobileMenu()">☰
+      </button>
+      <div class="global-search-wrap">
+        <label class="global-search">
+          <span>⌕</span>
+          <input type="search" placeholder="Search jobs, customers, technicians..." [value]="searchText()"
+            (input)="onSearchInput($event)" (focus)="onSearchFocus()"
+            (keydown.enter)="search()" (keydown)="onSearchKeydown($event)" />
+          <kbd>⌘ K</kbd>
+        </label>
+        @if (searchOpen() && searchText().trim().length >= 2) {
+          <div class="search-dropdown" role="listbox" aria-label="Search results">
+            @if (searchLoading()) {
+              <div class="search-state">Searching…</div>
+            } @else if (searchError()) {
+              <div class="search-state search-error">{{ searchError() }}</div>
+            } @else if (searchGroups().length === 0) {
+              <div class="search-state">No results found.</div>
+            } @else {
+              @for (group of searchGroups(); track group.title) {
+                <section class="search-group">
+                  <div class="search-group-title">{{ group.title }}</div>
+                  @for (result of group.results; track result.id) {
+                    <button class="search-result" type="button" role="option"
+                      (click)="openSearchResult(result)">
+                      <span class="search-result-copy">
+                        <strong>{{ result.title }}</strong>
+                        <small>{{ result.subtitle }}</small>
+                      </span>
+                      @if (result.route) { <span class="search-result-arrow">↗</span> }
+                    </button>
+                  }
+                </section>
+              }
+            }
+          </div>
+        }
+      </div>
+      <div class="topbar-actions">
+        <span class="net-indicator" [class.offline]="!network.online()"><i></i>{{
+          network.online() ? 'Online' : 'Offline' }}
+        </span>
+        @if (installer.canInstall()) {
+          <button class="icon-button"
+          type="button" (click)="install()" aria-label="Install app">⇩</button>}
+          <button
+            class="icon-button notification-button" type="button" aria-label="Notifications">♧<i></i>
+          </button>
+          <button class="icon-button" type="button" (click)="toggleTheme()"
+            [attr.aria-label]="theme()==='light'?'Switch to dark theme':'Switch to light theme'">{{
+            theme()==='light'?'☾':'☀' }}
+          </button>
+          <div class="profile-menu">
+            <button class="profile-trigger" type="button" (click)="toggleProfileMenu()"
+              [attr.aria-expanded]="profileMenuOpen()" aria-haspopup="true" aria-controls="profile-dropdown">
+              <span class="avatar">{{ (auth.user()?.name || 'J').slice(0,1).toUpperCase() }}</span>
+              <span>
+                <strong>{{ auth.user()?.name || 'JobTrail User' }}</strong>
+                <small>{{ auth.role() === 'manager' ? 'Manager' : 'Technician' }}</small>
+              </span>
+              <span class="profile-chevron" aria-hidden="true">⌄</span>
+            </button>
+            @if (profileMenuOpen()) {
+              <div class="profile-dropdown" id="profile-dropdown" role="menu">
+                <div class="profile-dropdown-heading">
+                  <strong>{{ auth.user()?.name || 'JobTrail User' }}</strong>
+                  <small>{{ auth.user()?.email }}</small>
+                  <span>{{ auth.role() === 'manager' ? 'Manager' : 'Technician' }}</span>
+                </div>
+                <button class="dropdown-signout" type="button" role="menuitem" (click)="signOut()">
+                  <span aria-hidden="true">↗</span>Sign out
+                </button>
+              </div>
+            }
+          </div>
+        </div>
+    </header>
+    <main class="content"><router-outlet /></main>
+    <footer class="app-footer">
+      <strong>JobTrail</strong><span>Field service operations, in sync.</span>
+    </footer>
+  </div>
+</div>
+} @else { 
+  <main class="auth-layout"><router-outlet /></main>
+}

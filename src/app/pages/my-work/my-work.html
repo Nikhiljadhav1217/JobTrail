@@ -1,0 +1,90 @@
+
+<section class="page" aria-labelledby="my-work-title">
+  <header class="page-header">
+    <div>
+      <h1 id="my-work-title">My Work</h1>
+      <p class="subtitle">View your assigned jobs and update their progress.</p>
+    </div>
+    <span class="job-count">{{ jobs().length }} jobs</span>
+  </header>
+
+  @if (error(); as message) {
+    <p class="alert" role="alert">{{ message }}</p>
+  }
+
+  @if (loading()) {
+    <div class="empty-state" role="status">
+      Loading your assigned jobs…
+    </div>
+  } @else if (jobs().length === 0 && !error()) {
+    <div class="empty-state">
+      <h2>No jobs assigned yet</h2>
+      <p>Your manager's assigned jobs will appear here.</p>
+    </div>
+  } @else {
+    <div class="jobs-list">
+      @for (job of jobs(); track job.id) {
+        <article class="job-card">
+          <div class="job-heading">
+            <div>
+              <h2>{{ job.title }}</h2>
+              <p class="customer">{{ job.customer }}</p>
+            </div>
+
+            <span
+              class="status-badge"
+              [class.status-assigned]="job.status === 'assigned'"
+              [class.status-progress]="job.status === 'in-progress'"
+              [class.status-completed]="job.status === 'completed'"
+            >
+              {{ statusLabels[job.status] }}
+            </span>
+          </div>
+
+          <div class="job-details">
+            <div class="detail">
+              <span class="detail-label">Location</span>
+              <span>{{ job.address }}</span>
+            </div>
+
+            <div class="detail">
+              <span class="detail-label">Scheduled date</span>
+              <span>{{ job.scheduledDate | date:'mediumDate' }}</span>
+            </div>
+
+            <div class="detail">
+              <span class="detail-label">Priority</span>
+              <span>{{ priorityLabels[job.priority] }}</span>
+            </div>
+
+            @if (job.notes) {
+              <div class="detail notes">
+                <span class="detail-label">Notes</span>
+                <span>{{ job.notes }}</span>
+              </div>
+            }
+          </div>
+
+          @if (job.status !== 'completed') {
+            <div class="job-actions">
+              <button
+                type="button"
+                class="primary-button"
+                [disabled]="busyJobId() !== null"
+                (click)="advance(job)"
+              >
+                @if (busyJobId() === job.id) {
+                  Updating…
+                } @else {
+                  {{ nextActions[job.status] }}
+                }
+              </button>
+            </div>
+          } @else {
+            <p class="completed-message">This job is completed.</p>
+          }
+        </article>
+      }
+    </div>
+  }
+</section>

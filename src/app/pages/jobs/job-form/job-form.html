@@ -1,0 +1,124 @@
+<section class="page" aria-labelledby="form-title">
+  <a class="back" routerLink="/jobs">← Back to jobs</a>
+  <h1 id="form-title">{{ isEdit() ? 'Edit job' : 'New job' }}</h1>
+
+  @if (loading()) {
+    <p role="status">Loading job…</p>
+  } @else {
+    @if (error(); as message) {
+      <p class="alert" role="alert">{{ message }}</p>
+    }
+
+    <form class="card form-grid" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <div class="field span-2">
+        <label for="title">Title</label>
+        <input
+          id="title"
+          type="text"
+          formControlName="title"
+          autocomplete="off"
+          [attr.aria-invalid]="errorFor('title') ? 'true' : null"
+          [attr.aria-describedby]="errorFor('title') ? 'title-error' : null"
+        />
+        @if (errorFor('title'); as text) {
+          <p class="field-error" id="title-error">{{ text }}</p>
+        }
+      </div>
+
+      <div class="field">
+        <label for="customer">Customer</label>
+        <input
+          id="customer"
+          type="text"
+          formControlName="customer"
+          autocomplete="organization"
+          [attr.aria-invalid]="errorFor('customer') ? 'true' : null"
+          [attr.aria-describedby]="errorFor('customer') ? 'customer-error' : null"
+        />
+        @if (errorFor('customer'); as text) {
+          <p class="field-error" id="customer-error">{{ text }}</p>
+        }
+      </div>
+
+      <div class="field">
+        <label for="scheduledDate">Scheduled date</label>
+        <input
+          id="scheduledDate"
+          type="date"
+          formControlName="scheduledDate"
+          [attr.aria-invalid]="errorFor('scheduledDate') ? 'true' : null"
+          [attr.aria-describedby]="errorFor('scheduledDate') ? 'scheduledDate-error' : null"
+        />
+        @if (errorFor('scheduledDate'); as text) {
+          <p class="field-error" id="scheduledDate-error">{{ text }}</p>
+        }
+      </div>
+
+      <div class="field span-2">
+        <label for="address">Address</label>
+        <input
+          id="address"
+          type="text"
+          formControlName="address"
+          autocomplete="street-address"
+          [attr.aria-invalid]="errorFor('address') ? 'true' : null"
+          [attr.aria-describedby]="errorFor('address') ? 'address-error' : null"
+        />
+        @if (errorFor('address'); as text) {
+          <p class="field-error" id="address-error">{{ text }}</p>
+        }
+      </div>
+
+      <div class="field">
+        <label for="priority">Priority</label>
+        <select id="priority" formControlName="priority">
+          @for (option of priorities; track option.value) {
+            <option [value]="option.value">{{ option.label }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="status">Status</label>
+        <select id="status" formControlName="status">
+          @for (option of statuses; track option.value) {
+            <option [value]="option.value">{{ option.label }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="field span-2">
+        <label for="notes">Notes</label>
+        <textarea
+          id="notes"
+          formControlName="notes"
+          rows="4"
+          [attr.aria-invalid]="errorFor('notes') ? 'true' : null"
+          [attr.aria-describedby]="errorFor('notes') ? 'notes-error' : null"
+        ></textarea>
+        @if (errorFor('notes'); as text) {
+          <p class="field-error" id="notes-error">{{ text }}</p>
+        }
+      </div>
+      
+      <div class="field">
+        <label for="assignedTechnicianId">Assign technician</label>
+        <select id="assignedTechnicianId" formControlName="assignedTechnicianId">
+          <option value="">Unassigned</option>
+          @for (technician of technicians(); track technician.uid) {
+          <option [value]="technician.uid">
+            {{ technician.name }} ({{ technician.email }})
+          </option>
+          }
+        </select>
+      </div>
+      
+      <div class="form-actions span-2">
+        <button class="btn btn-primary" type="submit" [disabled]="saving()">
+          {{ saving() ? 'Saving…' : 'Save job' }}
+        </button>
+        <a class="btn btn-ghost" routerLink="/jobs">Cancel</a>
+      </div>
+    </form>
+  }
+</section>
